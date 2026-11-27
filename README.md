@@ -180,6 +180,12 @@ all assets named by them. The Cloud ABI metadata uses the same `candy-core`
 release kind and canonical `core-v<version>` tag. Its three artifact components
 are `cloud-abi-bundle`, `bundle-checksum`, and `cloud-abi-manifest`.
 
+Core release metadata also carries the signed `native-v1` appearance contract.
+The signer and finalizer require exactly UDP, TCP, and Auto entries with their
+fixed ALPN and SHA-256 digest. A candidate with a changed profile, unknown
+carrier, or mismatched digest is rejected before any formal Release or catalog
+mutation.
+
 Executable-only drafts remain accepted solely to support an emergency exact
 replacement of a pre-migration Core catalog entry. They cannot introduce a new
 Core version.
