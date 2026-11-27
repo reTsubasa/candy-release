@@ -9,15 +9,19 @@ manifest=${3:?Signed Core manifest is required}
 process_api=$(jq -er '.process_api_version' "$manifest")
 core_api=$(jq -er '.core.core_api_version' "$manifest")
 protocol=$(jq -er '.core.protocol_version | "\(.major).\(.minor)"' "$manifest")
+manifest_profiles=$(jq -cS -er '.appearance_profiles' "$manifest")
 
 jq -e --arg version "$version" \
   --argjson process_api "$process_api" \
   --argjson core_api "$core_api" \
-  --arg protocol "$protocol" '
+  --arg protocol "$protocol" \
+  --argjson manifest_profiles "$manifest_profiles" '
     .core.version == $version and
     .core.process_api_version == $process_api and
     .core.core_api_version == $core_api and
     .core.protocol_version == $protocol and
+    (.appearance_profiles | type) == "array" and
+    (.appearance_profiles | sort_by(.carrier)) == ($manifest_profiles | sort_by(.carrier)) and
     (.appearance_profiles | length) == 3 and
     ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
     all(.appearance_profiles[];
