@@ -14,7 +14,12 @@ jq -n '{
     core_api_version: 1,
     process_api_version: 1,
     protocol_version: "0.3"
-  }
+  },
+  appearance_profiles: [
+    {id:"native-v1",version:1,carrier:"udp",alpn:"candy/0.3",digest:"c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500"},
+    {id:"native-v1",version:1,carrier:"tcp",alpn:"candy-tcp/3",digest:"8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca"},
+    {id:"native-v1",version:1,carrier:"auto",alpn:"candy/0.3",digest:"0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f"}
+  ]
 }' > "$temporary/metadata.json"
 
 jq -n '{
@@ -53,5 +58,15 @@ jq '.core.process_api_version = 2' \
   "$temporary/metadata.json" > "$temporary/wrong-process-api.json"
 expect_rejected wrong-process-api \
   "$verifier" 0.3.14 "$temporary/wrong-process-api.json" "$temporary/manifest.json"
+
+jq '(.appearance_profiles[] | select(.carrier == "tcp") | .digest) = "0000000000000000000000000000000000000000000000000000000000000000"' \
+  "$temporary/metadata.json" > "$temporary/wrong-appearance-digest.json"
+expect_rejected wrong-appearance-digest \
+  "$verifier" 0.3.14 "$temporary/wrong-appearance-digest.json" "$temporary/manifest.json"
+
+jq '(.appearance_profiles[] | select(.carrier == "udp") | .alpn) = "h3"' \
+  "$temporary/metadata.json" > "$temporary/wrong-appearance-alpn.json"
+expect_rejected wrong-appearance-alpn \
+  "$verifier" 0.3.14 "$temporary/wrong-appearance-alpn.json" "$temporary/manifest.json"
 
 printf '%s\n' 'Core release metadata verifier tests passed'

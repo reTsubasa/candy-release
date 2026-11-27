@@ -17,5 +17,12 @@ jq -e --arg version "$version" \
     .core.version == $version and
     .core.process_api_version == $process_api and
     .core.core_api_version == $core_api and
-    .core.protocol_version == $protocol
+    .core.protocol_version == $protocol and
+    (.appearance_profiles | length) == 3 and
+    ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
+    all(.appearance_profiles[];
+      .id == "native-v1" and .version == 1 and
+      ((.carrier == "udp" and .alpn == "candy/0.3" and .digest == "c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500") or
+       (.carrier == "tcp" and .alpn == "candy-tcp/3" and .digest == "8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca") or
+       (.carrier == "auto" and .alpn == "candy/0.3" and .digest == "0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f")))
   ' "$metadata" >/dev/null
