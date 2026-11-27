@@ -50,10 +50,17 @@ commit12=${source_commit:0:12}
 [[ "$candidate_tag" =~ ^candidate-core-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{12}$ ]] || fail "invalid candidate tag"
 
 jq -e --arg version "$version" --arg commit "$source_commit" '
-  (keys | sort) == ["artifacts","cloud_abi","core","release_kind","schema_version","source","targets","unsigned"] and
+  (keys | sort) == ["appearance_profiles","artifacts","cloud_abi","core","release_kind","schema_version","source","targets","unsigned"] and
   .schema_version == 3 and .release_kind == "candy-core-unsigned-candidate" and .unsigned == true and
   .source == {repository:"reTsubasa/candy-core",commit:$commit} and
   .core == {version:$version} and
+  (.appearance_profiles | length) == 3 and
+  ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
+  all(.appearance_profiles[];
+    .id == "native-v1" and .version == 1 and
+    ((.carrier == "udp" and .alpn == "candy/0.3" and .digest == "c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500") or
+     (.carrier == "tcp" and .alpn == "candy-tcp/3" and .digest == "8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca") or
+     (.carrier == "auto" and .alpn == "candy/0.3" and .digest == "0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f"))) and
   ($version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")) and
   ($commit | test("^[0-9a-f]{40,64}$")) and
   ([.targets[].rust_target] | sort) == ["aarch64-unknown-linux-musl","armv7-unknown-linux-musleabihf","x86_64-unknown-linux-musl"] and
@@ -213,10 +220,13 @@ jq -n \
   --argjson core_api "$(jq -er '.core.core_api_version' "$reference")" \
   --argjson process_api "$(jq -er '.core.process_api_version' "$reference")" \
   --arg protocol "$(jq -er '.core.protocol_version | "\(.major).\(.minor)"' "$reference")" \
+  --slurpfile candidate_metadata "$metadata" \
   --slurpfile targets "$work/core-targets.jsonl" --slurpfile artifacts "$work/core-artifacts.jsonl" '
   {schema_version:2,release_kind:"candy-core",release_tag:$tag,
    core:{version:$version,core_api_version:$core_api,process_api_version:$process_api,protocol_version:$protocol},
-   source:{repository:"reTsubasa/candy-core",commit:$commit},targets:$targets,artifacts:$artifacts,
+   source:{repository:"reTsubasa/candy-core",commit:$commit},
+   appearance_profiles:$candidate_metadata[0].appearance_profiles,
+   targets:$targets,artifacts:$artifacts,
    signature:{format:"usign",embedded_path:"manifest.sig",verified:true}}
 ' > "$output_dir/core-release-metadata.json"
 

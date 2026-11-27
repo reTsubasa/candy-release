@@ -116,6 +116,11 @@ jq -n --arg commit "$commit" --arg version "$version" \
   --slurpfile targets "$temporary/targets.jsonl" --slurpfile cloud "$temporary/cloud.jsonl" '{
     schema_version:3,release_kind:"candy-core-unsigned-candidate",
     source:{repository:"reTsubasa/candy-core",commit:$commit},core:{version:$version},
+    appearance_profiles:[
+      {id:"native-v1",version:1,carrier:"udp",alpn:"candy/0.3",digest:"c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500"},
+      {id:"native-v1",version:1,carrier:"tcp",alpn:"candy-tcp/3",digest:"8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca"},
+      {id:"native-v1",version:1,carrier:"auto",alpn:"candy/0.3",digest:"0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f"}
+    ],
     targets:$targets,cloud_abi:$cloud,
     artifacts:([$targets[].artifacts[]] + [$cloud[].artifacts[]]),unsigned:true
   }' > "$candidate/core-candidate-metadata.json"
@@ -129,6 +134,7 @@ jq -n --arg commit "$commit" --arg version "$version" \
 jq -e --arg version "$version" --arg commit "$commit" '
   .schema_version == 2 and .release_tag == "core-v" + $version and
   .source.commit == $commit and (.targets | length) == 3 and (.artifacts | length) == 9 and
+  ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
   .signature.verified == true
 ' "$output/core-release-metadata.json" >/dev/null
 jq -e '(.targets | length) == 2 and (.artifacts | length) == 6 and .signature.verified == true' \
@@ -164,6 +170,13 @@ expect_rejected extra-asset env PATH="$temporary/bin:$PATH" "$signer" \
   "candidate-core-v$version-${commit:0:12}" "$candidate" "$temporary/extra" \
   "$temporary/core-release.sec" "$temporary/core-release.pub"
 rm "$candidate/unexpected"
+cp "$candidate/core-candidate-metadata.json" "$temporary/candidate-metadata.json"
+jq '(.appearance_profiles[] | select(.carrier == "tcp") | .digest) = "0000000000000000000000000000000000000000000000000000000000000000"' \
+  "$temporary/candidate-metadata.json" > "$candidate/core-candidate-metadata.json"
+expect_rejected appearance-digest env PATH="$temporary/bin:$PATH" "$signer" \
+  "candidate-core-v$version-${commit:0:12}" "$candidate" "$temporary/bad-appearance" \
+  "$temporary/core-release.sec" "$temporary/core-release.pub"
+mv "$temporary/candidate-metadata.json" "$candidate/core-candidate-metadata.json"
 printf '%s\n' tampered >> "$candidate/candy-core-$version-x86_64-unknown-linux-musl.manifest.json"
 expect_rejected tampered env PATH="$temporary/bin:$PATH" "$signer" \
   "candidate-core-v$version-${commit:0:12}" "$candidate" "$temporary/tampered" \
