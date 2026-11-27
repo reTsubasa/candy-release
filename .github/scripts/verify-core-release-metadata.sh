@@ -13,6 +13,19 @@ manifest_version=$(jq -er '.core.core_version' "$manifest")
 process_api=$(jq -er '.process_api_version' "$manifest")
 core_api=$(jq -er '.core.core_api_version' "$manifest")
 protocol=$(jq -er '.core.protocol_version | "\(.major).\(.minor)"' "$manifest")
+
+temporary=$(mktemp -d "${TMPDIR:-/tmp}/candy-core-profile-verify.XXXXXX")
+trap 'rm -rf "$temporary"' EXIT HUP INT TERM
+
+# Profiles are part of the signed Core manifest.  Compare canonical JSON rather
+# than trusting the release metadata copy, so a metadata-only profile change
+# cannot advertise capabilities that the signed executable does not contain.
+jq -S -e '.appearance_profiles' "$manifest" >"$temporary/manifest-profiles.json"
+jq -S -e '.appearance_profiles' "$metadata" >"$temporary/metadata-profiles.json"
+cmp "$temporary/manifest-profiles.json" "$temporary/metadata-profiles.json" >/dev/null || {
+  echo "release metadata appearance profiles differ from signed Core manifest" >&2
+  exit 1
+}
 manifest_profiles=$(jq -cS -er '.appearance_profiles' "$manifest")
 
 jq -e --arg version "$version" \
