@@ -148,7 +148,14 @@ for target in x86_64-unknown-linux-musl armv7-unknown-linux-musleabihf aarch64-u
     .schema_version == 1 and .process_api_version == .core.process_api_version and
     .core.core_version == $version and .artifact.target == $target and
     .artifact.target_os == "linux" and .artifact.target_arch == $arch and .artifact.libc == "musl" and
-    .artifact.executable == "candy-core" and (.artifact.executable_sha256 | test("^[0-9a-f]{64}$"))
+    .artifact.executable == "candy-core" and (.artifact.executable_sha256 | test("^[0-9a-f]{64}$")) and
+    (.appearance_profiles | length) == 3 and
+    ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
+    all(.appearance_profiles[];
+      .id == "native-v1" and .version == 1 and
+      ((.carrier == "udp" and .alpn == "candy/0.3" and .digest == "c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500") or
+       (.carrier == "tcp" and .alpn == "candy-tcp/3" and .digest == "8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca") or
+       (.carrier == "auto" and .alpn == "candy/0.3" and .digest == "0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f")))
   ' "$manifest" >/dev/null || fail "Core manifest contract mismatch: $target"
   [[ "$(file_sha "$extract/candy-core")" == "$(jq -er '.artifact.executable_sha256' "$manifest")" ]] ||
     fail "Core executable SHA mismatch: $target"
