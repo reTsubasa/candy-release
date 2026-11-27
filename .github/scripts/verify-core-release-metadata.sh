@@ -4,8 +4,12 @@ set -eu
 
 version=${1:?Core version is required}
 metadata=${2:?Core release metadata is required}
-manifest=${3:?Signed Core manifest is required}
+shift 2
+[ "$#" -gt 0 ] || { printf '%s\n' 'Signed Core manifest is required' >&2; exit 1; }
 
+for manifest in "$@"; do
+manifest_version=$(jq -er '.core.core_version' "$manifest")
+[ "$manifest_version" = "$version" ] || exit 1
 process_api=$(jq -er '.process_api_version' "$manifest")
 core_api=$(jq -er '.core.core_api_version' "$manifest")
 protocol=$(jq -er '.core.protocol_version | "\(.major).\(.minor)"' "$manifest")
@@ -30,3 +34,4 @@ jq -e --arg version "$version" \
        (.carrier == "tcp" and .alpn == "candy-tcp/3" and .digest == "8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca") or
        (.carrier == "auto" and .alpn == "candy/0.3" and .digest == "0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f")))
   ' "$metadata" >/dev/null
+done

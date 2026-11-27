@@ -393,7 +393,8 @@ jobs:
             core_api=$(jq -er '.core.core_api_version' "incoming/$manifest")
             protocol=$(jq -er '.core.protocol_version | "\(.major).\(.minor)"' "incoming/$manifest")
             .github/scripts/verify-core-release-metadata.sh \
-              "$version" "$metadata" "incoming/$manifest" ||
+              "$version" "$metadata" "incoming/$manifest" \
+              "incoming/$arm_manifest" "incoming/$linux_arm_manifest" ||
               fail "Core release metadata disagrees with signed manifests"
             jq -e --argjson process_api "$process_api" --argjson core_api "$core_api" --arg protocol "$protocol" '
               .process_api_version == $process_api and .core.core_api_version == $core_api and

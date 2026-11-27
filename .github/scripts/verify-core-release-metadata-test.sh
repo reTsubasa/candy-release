@@ -79,4 +79,20 @@ jq '(.appearance_profiles[] | select(.carrier == "tcp") | .digest) = "0000000000
 expect_rejected signed-manifest-profile-mismatch \
   "$verifier" 0.3.14 "$temporary/metadata.json" "$temporary/manifest-profile-mismatch.json"
 
+"$verifier" 0.3.14 "$temporary/metadata.json" \
+  "$temporary/manifest.json" "$temporary/manifest.json" "$temporary/manifest.json"
+
+expect_rejected second-target-profile-mismatch \
+  "$verifier" 0.3.14 "$temporary/metadata.json" \
+  "$temporary/manifest.json" "$temporary/manifest-profile-mismatch.json" "$temporary/manifest.json"
+expect_rejected third-target-profile-mismatch \
+  "$verifier" 0.3.14 "$temporary/metadata.json" \
+  "$temporary/manifest.json" "$temporary/manifest.json" "$temporary/manifest-profile-mismatch.json"
+
+jq '.core.core_version = "0.3.13"' \
+  "$temporary/manifest.json" > "$temporary/manifest-wrong-version.json"
+expect_rejected target-version-mismatch \
+  "$verifier" 0.3.14 "$temporary/metadata.json" \
+  "$temporary/manifest.json" "$temporary/manifest-wrong-version.json"
+
 printf '%s\n' 'Core release metadata verifier tests passed'
