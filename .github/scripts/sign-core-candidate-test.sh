@@ -70,6 +70,11 @@ for target in x86_64-unknown-linux-musl armv7-unknown-linux-musleabihf aarch64-u
     schema_version:1,
     process_api_version:1,
     core:{schema_version:1,core_api_version:1,process_api_version:1,core_version:$version,target_arch:$arch,target_os:"linux",roles:["client","server"],protocol_version:{major:0,minor:3},features:[]},
+    appearance_profiles:[
+      {id:"native-v1",version:1,carrier:"udp",alpn:"candy/0.3",digest:"c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500"},
+      {id:"native-v1",version:1,carrier:"tcp",alpn:"candy-tcp/3",digest:"8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca"},
+      {id:"native-v1",version:1,carrier:"auto",alpn:"candy/0.3",digest:"0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f"}
+    ],
     artifact:{target:$target,target_os:"linux",target_arch:$arch,libc:"musl",executable:"candy-core",executable_sha256:$sha}
   }' > "$stage/manifest.json"
   printf '%s\n' UNSIGNED-LOCAL-BUILD > "$stage/manifest.sig"
