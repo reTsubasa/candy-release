@@ -28,9 +28,9 @@ https://raw.githubusercontent.com/reTsubasa/candy-release/main/channels/stable.j
 ## Current stable channel
 
 - Runtime: `0.4.0-r160`
-- Core: `0.3.68`
-- Catalog sequence: `297`
-- Published at: `2026-11-29T10:28:57Z`
+- Core: `0.3.69`
+- Catalog sequence: `298`
+- Published at: `2026-11-30T08:22:51Z`
 <!-- stable-status:end -->
 
 ## Release tags and asset names
