@@ -30,6 +30,8 @@ candidate_dir=$2
 output_dir=$3
 secret_key=$4
 public_key=$5
+script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
+profile_verifier="$script_dir/verify-core-profile-contract.sh"
 
 for command in cmp find jq sha256sum tar usign; do
   command -v "$command" >/dev/null 2>&1 || fail "required command is missing: $command"
@@ -43,24 +45,35 @@ require_file "$public_key" 65536
 
 metadata="$candidate_dir/core-candidate-metadata.json"
 require_file "$metadata" 1048576
+candidate_schema=$(jq -er '.schema_version' "$metadata") || fail "candidate schema version is missing"
+case "$candidate_schema" in
+  3)
+    profile_mode=native-only
+    release_schema=2
+    expected_keys='["appearance_profiles","artifacts","cloud_abi","core","release_kind","schema_version","source","targets","unsigned"]'
+    ;;
+  4)
+    profile_mode=full
+    release_schema=3
+    expected_keys='["appearance_profiles","artifacts","cloud_abi","core","internal_appearance_profiles","release_kind","schema_version","source","targets","unsigned"]'
+    ;;
+  *)
+    fail "unsupported Core candidate schema version: $candidate_schema"
+    ;;
+esac
+"$profile_verifier" "$profile_mode" "$metadata" || fail "candidate profile contract mismatch"
 version=$(jq -er '.core.version' "$metadata")
 source_commit=$(jq -er '.source.commit' "$metadata")
 commit12=${source_commit:0:12}
 [[ "$candidate_tag" == "candidate-core-v$version-$commit12" ]] || fail "candidate tag does not match metadata"
 [[ "$candidate_tag" =~ ^candidate-core-v[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{12}$ ]] || fail "invalid candidate tag"
 
-jq -e --arg version "$version" --arg commit "$source_commit" '
-  (keys | sort) == ["appearance_profiles","artifacts","cloud_abi","core","release_kind","schema_version","source","targets","unsigned"] and
-  .schema_version == 3 and .release_kind == "candy-core-unsigned-candidate" and .unsigned == true and
+jq -e --arg version "$version" --arg commit "$source_commit" \
+  --argjson schema "$candidate_schema" --argjson expected_keys "$expected_keys" '
+  (keys | sort) == $expected_keys and
+  .schema_version == $schema and .release_kind == "candy-core-unsigned-candidate" and .unsigned == true and
   .source == {repository:"reTsubasa/candy-core",commit:$commit} and
   .core == {version:$version} and
-  (.appearance_profiles | length) == 3 and
-  ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
-  all(.appearance_profiles[];
-    .id == "native-v1" and .version == 1 and
-    ((.carrier == "udp" and .alpn == "candy/0.3" and .digest == "c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500") or
-     (.carrier == "tcp" and .alpn == "candy-tcp/3" and .digest == "8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca") or
-     (.carrier == "auto" and .alpn == "candy/0.3" and .digest == "0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f"))) and
   ($version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")) and
   ($commit | test("^[0-9a-f]{40,64}$")) and
   ([.targets[].rust_target] | sort) == ["aarch64-unknown-linux-musl","armv7-unknown-linux-musleabihf","x86_64-unknown-linux-musl"] and
@@ -144,18 +157,12 @@ for target in x86_64-unknown-linux-musl armv7-unknown-linux-musleabihf aarch64-u
   cmp "$manifest" "$extract/manifest.json" >/dev/null || fail "detached Core manifest differs: $target"
   [[ "$(cat "$extract/manifest.sig")" == UNSIGNED-LOCAL-BUILD ]] || fail "candidate Core signature is not the unsigned placeholder: $target"
   [[ -x "$extract/candy-core" && ! -L "$extract/candy-core" ]] || fail "candidate Core executable is invalid: $target"
+  "$profile_verifier" "$profile_mode" "$manifest" || fail "Core profile contract mismatch: $target"
   jq -e --arg version "$version" --arg target "$target" --arg arch "$expected_arch" '
     .schema_version == 1 and .process_api_version == .core.process_api_version and
     .core.core_version == $version and .artifact.target == $target and
     .artifact.target_os == "linux" and .artifact.target_arch == $arch and .artifact.libc == "musl" and
-    .artifact.executable == "candy-core" and (.artifact.executable_sha256 | test("^[0-9a-f]{64}$")) and
-    (.appearance_profiles | length) == 3 and
-    ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
-    all(.appearance_profiles[];
-      .id == "native-v1" and .version == 1 and
-      ((.carrier == "udp" and .alpn == "candy/0.3" and .digest == "c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500") or
-       (.carrier == "tcp" and .alpn == "candy-tcp/3" and .digest == "8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca") or
-       (.carrier == "auto" and .alpn == "candy/0.3" and .digest == "0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f")))
+    .artifact.executable == "candy-core" and (.artifact.executable_sha256 | test("^[0-9a-f]{64}$"))
   ' "$manifest" >/dev/null || fail "Core manifest contract mismatch: $target"
   [[ "$(file_sha "$extract/candy-core")" == "$(jq -er '.artifact.executable_sha256' "$manifest")" ]] ||
     fail "Core executable SHA mismatch: $target"
@@ -226,15 +233,19 @@ jq -n \
   --arg tag "core-v$version" --arg version "$version" --arg commit "$source_commit" \
   --argjson core_api "$(jq -er '.core.core_api_version' "$reference")" \
   --argjson process_api "$(jq -er '.core.process_api_version' "$reference")" \
+  --argjson release_schema "$release_schema" \
   --arg protocol "$(jq -er '.core.protocol_version | "\(.major).\(.minor)"' "$reference")" \
   --slurpfile candidate_metadata "$metadata" \
   --slurpfile targets "$work/core-targets.jsonl" --slurpfile artifacts "$work/core-artifacts.jsonl" '
-  {schema_version:2,release_kind:"candy-core",release_tag:$tag,
+  {schema_version:$release_schema,release_kind:"candy-core",release_tag:$tag,
    core:{version:$version,core_api_version:$core_api,process_api_version:$process_api,protocol_version:$protocol},
    source:{repository:"reTsubasa/candy-core",commit:$commit},
    appearance_profiles:$candidate_metadata[0].appearance_profiles,
    targets:$targets,artifacts:$artifacts,
-   signature:{format:"usign",embedded_path:"manifest.sig",verified:true}}
+   signature:{format:"usign",embedded_path:"manifest.sig",verified:true}} +
+  (if $release_schema == 3 then
+     {internal_appearance_profiles:$candidate_metadata[0].internal_appearance_profiles}
+   else {} end)
 ' > "$output_dir/core-release-metadata.json"
 
 cloud_reference="$output_dir/candy-core-$version-cloud-abi-x86_64-unknown-linux-gnu.manifest.json"

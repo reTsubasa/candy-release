@@ -75,6 +75,9 @@ for target in x86_64-unknown-linux-musl armv7-unknown-linux-musleabihf aarch64-u
       {id:"native-v1",version:1,carrier:"tcp",alpn:"candy-tcp/3",digest:"8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca"},
       {id:"native-v1",version:1,carrier:"auto",alpn:"candy/0.3",digest:"0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f"}
     ],
+    internal_appearance_profiles:[
+      {id:"tcp-h2-v1",version:1,carrier:"tcp",alpn:"h2",digest:"8065837274a2d239a2c91f5d35495cf808dae2864e48f86b6a21f1cb05251d66",capabilities:{carriers:["tcp"],protocols:["h2"],authentication:["psk","cloud_grant_v1"],udp_over_h2:false}}
+    ],
     artifact:{target:$target,target_os:"linux",target_arch:$arch,libc:"musl",executable:"candy-core",executable_sha256:$sha}
   }' > "$stage/manifest.json"
   printf '%s\n' UNSIGNED-LOCAL-BUILD > "$stage/manifest.sig"
@@ -119,12 +122,15 @@ done
 
 jq -n --arg commit "$commit" --arg version "$version" \
   --slurpfile targets "$temporary/targets.jsonl" --slurpfile cloud "$temporary/cloud.jsonl" '{
-    schema_version:3,release_kind:"candy-core-unsigned-candidate",
+    schema_version:4,release_kind:"candy-core-unsigned-candidate",
     source:{repository:"reTsubasa/candy-core",commit:$commit},core:{version:$version},
     appearance_profiles:[
       {id:"native-v1",version:1,carrier:"udp",alpn:"candy/0.3",digest:"c997b7a253e7a2a091dd70307401647a60967d976ce6479092ab11ded6205500"},
       {id:"native-v1",version:1,carrier:"tcp",alpn:"candy-tcp/3",digest:"8c08a734bc09196e9953a291f61ef7bb004a5e2f5a9e0043eeefe6f59cab3dca"},
       {id:"native-v1",version:1,carrier:"auto",alpn:"candy/0.3",digest:"0954d5d30ec5c41c0b44383b3c6ff903fe59785fc4a23df44c549a701803fa0f"}
+    ],
+    internal_appearance_profiles:[
+      {id:"tcp-h2-v1",version:1,carrier:"tcp",alpn:"h2",digest:"8065837274a2d239a2c91f5d35495cf808dae2864e48f86b6a21f1cb05251d66",capabilities:{carriers:["tcp"],protocols:["h2"],authentication:["psk","cloud_grant_v1"],udp_over_h2:false}}
     ],
     targets:$targets,cloud_abi:$cloud,
     artifacts:([$targets[].artifacts[]] + [$cloud[].artifacts[]]),unsigned:true
@@ -137,9 +143,12 @@ jq -n --arg commit "$commit" --arg version "$version" \
 )
 [[ "$(find "$output" -maxdepth 1 -type f | wc -l | tr -d ' ')" == 17 ]]
 jq -e --arg version "$version" --arg commit "$commit" '
-  .schema_version == 2 and .release_tag == "core-v" + $version and
+  .schema_version == 3 and .release_tag == "core-v" + $version and
   .source.commit == $commit and (.targets | length) == 3 and (.artifacts | length) == 9 and
   ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
+  (.internal_appearance_profiles | length) == 1 and
+  .internal_appearance_profiles[0].id == "tcp-h2-v1" and
+  .internal_appearance_profiles[0].capabilities.udp_over_h2 == false and
   .signature.verified == true
 ' "$output/core-release-metadata.json" >/dev/null
 jq -e '(.targets | length) == 2 and (.artifacts | length) == 6 and .signature.verified == true' \
@@ -176,12 +185,74 @@ expect_rejected extra-asset env PATH="$temporary/bin:$PATH" "$signer" \
   "$temporary/core-release.sec" "$temporary/core-release.pub"
 rm "$candidate/unexpected"
 cp "$candidate/core-candidate-metadata.json" "$temporary/candidate-metadata.json"
-jq '(.appearance_profiles[] | select(.carrier == "tcp") | .digest) = "0000000000000000000000000000000000000000000000000000000000000000"' \
-  "$temporary/candidate-metadata.json" > "$candidate/core-candidate-metadata.json"
-expect_rejected appearance-digest env PATH="$temporary/bin:$PATH" "$signer" \
-  "candidate-core-v$version-${commit:0:12}" "$candidate" "$temporary/bad-appearance" \
-  "$temporary/core-release.sec" "$temporary/core-release.pub"
-mv "$temporary/candidate-metadata.json" "$candidate/core-candidate-metadata.json"
+expect_candidate_metadata_rejected() {
+  local label=$1
+  local filter=$2
+  jq "$filter" "$temporary/candidate-metadata.json" > "$candidate/core-candidate-metadata.json"
+  expect_rejected "$label" env PATH="$temporary/bin:$PATH" "$signer" \
+    "candidate-core-v$version-${commit:0:12}" "$candidate" "$temporary/$label" \
+    "$temporary/core-release.sec" "$temporary/core-release.pub"
+  cp "$temporary/candidate-metadata.json" "$candidate/core-candidate-metadata.json"
+}
+
+expect_candidate_metadata_rejected appearance-digest \
+  '(.appearance_profiles[] | select(.carrier == "tcp") | .digest) = "0000000000000000000000000000000000000000000000000000000000000000"'
+expect_candidate_metadata_rejected internal-profile-digest \
+  '.internal_appearance_profiles[0].digest = "0000000000000000000000000000000000000000000000000000000000000000"'
+expect_candidate_metadata_rejected undeclared-capabilities \
+  'del(.internal_appearance_profiles[0].capabilities)'
+expect_candidate_metadata_rejected udp-over-h2 \
+  '.internal_appearance_profiles[0].capabilities.udp_over_h2 = true'
+expect_candidate_metadata_rejected unknown-internal-profile \
+  '.internal_appearance_profiles[0].id = "tcp-h2-v2"'
+
+legacy_candidate="$temporary/legacy-candidate"
+cp -a "$candidate" "$legacy_candidate"
+legacy_metadata="$legacy_candidate/core-candidate-metadata.json"
+jq 'del(.internal_appearance_profiles) | .schema_version = 3' "$legacy_metadata" \
+  > "$temporary/legacy-metadata.json"
+mv "$temporary/legacy-metadata.json" "$legacy_metadata"
+for target in x86_64-unknown-linux-musl armv7-unknown-linux-musleabihf aarch64-unknown-linux-musl; do
+  base="candy-core-$version-$target"
+  manifest="$legacy_candidate/$base.manifest.json"
+  jq 'del(.internal_appearance_profiles)' "$manifest" > "$temporary/legacy-manifest.json"
+  mv "$temporary/legacy-manifest.json" "$manifest"
+  stage="$temporary/legacy-stage-$target"
+  mkdir "$stage"
+  tar -xzf "$legacy_candidate/$base.tar.gz" -C "$stage"
+  cp "$manifest" "$stage/manifest.json"
+  printf '%s\n' UNSIGNED-LOCAL-BUILD > "$stage/manifest.sig"
+  tar -czf "$legacy_candidate/$base.tar.gz" -C "$stage" candy-core manifest.json manifest.sig
+  printf '%s  %s\n' "$(sha256sum "$legacy_candidate/$base.tar.gz" | awk '{print $1}')" "$base.tar.gz" \
+    > "$legacy_candidate/$base.tar.gz.sha256"
+done
+for target in x86_64-unknown-linux-musl armv7-unknown-linux-musleabihf aarch64-unknown-linux-musl; do
+  base="candy-core-$version-$target"
+  for name in "$base.tar.gz" "$base.tar.gz.sha256" "$base.manifest.json"; do
+    path="$legacy_candidate/$name"
+    sha=$(sha256sum "$path" | awk '{print $1}')
+    size=$(wc -c < "$path" | tr -d ' ')
+    jq --arg name "$name" --arg sha "$sha" --argjson size "$size" '
+      .artifacts |= map(if .name == $name then .sha256 = $sha | .size_bytes = $size else . end) |
+      .targets |= map(.artifacts |= map(if .name == $name then .sha256 = $sha | .size_bytes = $size else . end))
+    ' "$legacy_metadata" > "$temporary/legacy-metadata.json"
+    mv "$temporary/legacy-metadata.json" "$legacy_metadata"
+  done
+done
+legacy_output="$temporary/legacy-output"
+(
+  umask 077
+  PATH="$temporary/bin:$PATH" "$signer" "candidate-core-v$version-${commit:0:12}" \
+    "$legacy_candidate" "$legacy_output" "$temporary/core-release.sec" "$temporary/core-release.pub" >/dev/null
+)
+[[ "$(find "$legacy_output" -maxdepth 1 -type f | wc -l | tr -d ' ')" == 17 ]]
+jq -e --arg version "$version" --arg commit "$commit" '
+  .schema_version == 2 and .release_tag == "core-v" + $version and
+  .source.commit == $commit and (.targets | length) == 3 and (.artifacts | length) == 9 and
+  ([.appearance_profiles[].carrier] | sort) == ["auto","tcp","udp"] and
+  (.internal_appearance_profiles == null) and .signature.verified == true
+' "$legacy_output/core-release-metadata.json" >/dev/null
+
 printf '%s\n' tampered >> "$candidate/candy-core-$version-x86_64-unknown-linux-musl.manifest.json"
 expect_rejected tampered env PATH="$temporary/bin:$PATH" "$signer" \
   "candidate-core-v$version-${commit:0:12}" "$candidate" "$temporary/tampered" \

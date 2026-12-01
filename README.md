@@ -180,11 +180,50 @@ all assets named by them. The Cloud ABI metadata uses the same `candy-core`
 release kind and canonical `core-v<version>` tag. Its three artifact components
 are `cloud-abi-bundle`, `bundle-checksum`, and `cloud-abi-manifest`.
 
-Core release metadata also carries the signed `native-v1` appearance contract.
-The signer and finalizer require exactly UDP, TCP, and Auto entries with their
-fixed ALPN and SHA-256 digest. A candidate with a changed profile, unknown
-carrier, or mismatched digest is rejected before any formal Release or catalog
-mutation.
+Core profile contracts are schema-versioned. Candidate metadata
+`schema_version: 3` remains the legacy native contract and may omit
+`internal_appearance_profiles`; it produces release metadata
+`schema_version: 2`. Candidate metadata `schema_version: 4` adds the
+deployment-only internal profile and produces release metadata
+`schema_version: 3`. The finalizer accepts v2 without any profile fields
+(compatible with 0.3.68), v2 with only the native set (compatible with
+0.3.69), and v3 with both sets. A v2 document carrying an internal profile or a
+v3 document missing it is rejected.
+
+The public `appearance_profiles` set remains exactly UDP, TCP, and Auto
+`native-v1` entries, each with its fixed ALPN and SHA-256 digest. This is the
+only profile set visible to carrier selection; users still choose only `udp`,
+`tcp`, or `auto`.
+
+The separate `internal_appearance_profiles` set freezes the deployment-only
+`tcp-h2-v1` contract. It declares TLS/TCP with ALPN `h2`, PSK and Cloud Grant
+authentication, and explicitly no UDP-over-H2 support:
+
+```json
+{
+  "id": "tcp-h2-v1",
+  "version": 1,
+  "carrier": "tcp",
+  "alpn": "h2",
+  "digest": "8065837274a2d239a2c91f5d35495cf808dae2864e48f86b6a21f1cb05251d66",
+  "capabilities": {
+    "carriers": ["tcp"],
+    "protocols": ["h2"],
+    "authentication": ["psk", "cloud_grant_v1"],
+    "udp_over_h2": false
+  }
+}
+```
+
+For schema v3 release metadata, both sets must be byte-for-byte equal between
+Core release metadata and every signed target manifest. The Core signing Action
+validates the contract before signing, and the finalizer validates it again
+before any formal Release or catalog mutation. Unknown profiles, missing or
+extra capabilities, changed versions, carriers, ALPNs or digests, duplicate
+entries, and any fourth public carrier entry are rejected. Adding `tcp-h2-v1`
+to the signed contract does not activate H2 or expose a new user option;
+activation remains deployment metadata driven and UDP over H2 remains
+unavailable.
 
 Executable-only drafts remain accepted solely to support an emergency exact
 replacement of a pre-migration Core catalog entry. They cannot introduce a new
