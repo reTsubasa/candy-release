@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "sequence": 307,
+  "sequence": 308,
   "channel": "stable",
-  "published_at": "2026-12-01T16:50:07Z",
+  "published_at": "2026-12-01T17:02:37Z",
   "runtime": {
     "latest": "v0_4_0_r162",
     "releases": {
@@ -21664,7 +21664,7 @@
         "version": "0.4.0",
         "revision": 162,
         "display_version": "0.4.0-r162",
-        "commit": "49ae871bd16d9fe954d16dfa26da522d76d24caa",
+        "commit": "70b22145e6851f4f188624405659f05dd1043c9e",
         "targets": {
           "openwrt_25_12_4_x86_64": {
             "openwrt_release": "25.12.4",
@@ -21673,8 +21673,8 @@
             "package_format": "apk",
             "candy_client": {
               "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r162/candy-client-0.4.0-r162-x86_64.apk",
-              "sha256": "dd017ade5331022d6e8830392a173568992bd90e707bc9a46c7fe87b9b86d980",
-              "size": 12756158
+              "sha256": "a72ac864e1dc247564cbb86ecb186f88f413062c4b670e620dd23a5165654749",
+              "size": 12755865
             },
             "luci_app_candy": {
               "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r162/luci-app-candy-0.4.0-r162-x86_64.apk",
@@ -21689,8 +21689,8 @@
             "package_format": "apk",
             "candy_client": {
               "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r162/candy-client-0.4.0-r162-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.apk",
-              "sha256": "d60e12ab4b77fe0f8ede52136c6ada5e8162b86047ab6852c0ee1a6bdc4eb002",
-              "size": 11210619
+              "sha256": "1086470a47ffee9405338f82ce9ddcc6979f1925f0d81e6556ee86280788bd28",
+              "size": 11210659
             },
             "luci_app_candy": {
               "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r162/luci-app-candy-0.4.0-r162-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.apk",
@@ -21705,12 +21705,12 @@
             "package_format": "tar.gz",
             "runtime": {
               "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r162/candy-server-runtime-x86_64.tar.gz",
-              "sha256": "245cf3c9c920426c6a4ccd67096a095e1c5fe9b42fc295d384345ea41d0fbdf6",
-              "size": 14773727
+              "sha256": "6f60c61904db1db20b3ad57015b1bb6c3045bb1cb94bdefd94d05b66da684f92",
+              "size": 14774635
             },
             "install_manifest": {
               "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r162/linux-x86_64.json",
-              "sha256": "3dc6898ff6936e5ba28d6157130369322182b6cbfc64ca9a788949f614171c53",
+              "sha256": "a27925b53c4c3d12f61c9f02706031337036e0dba0ac6248edf474c20c460ebe",
               "size": 364
             }
           },
@@ -21721,12 +21721,12 @@
             "package_format": "tar.gz",
             "runtime": {
               "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r162/candy-server-runtime-aarch64.tar.gz",
-              "sha256": "2bda65ec01a501781db6b12a8049d4d9888c5c67c4b8033c2ff5c6df11d5b085",
-              "size": 14055190
+              "sha256": "8e0557295b5f3d9947ad654507bbe99052f47bd1632c7e05222396ee729e55a8",
+              "size": 14054530
             },
             "install_manifest": {
               "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r162/linux-aarch64.json",
-              "sha256": "5399b67a4e37fed2829cbeeece793b53f7a0fd347c06ee3105452884a9eb254a",
+              "sha256": "07c50f41ad0cefc3c45815d209c8bad633eebb1a4968e0465cd7c24f87d4ded9",
               "size": 366
             }
           }
@@ -21734,57 +21734,57 @@
         "release_assets": [
           {
             "name": "BUILD-INFO-ipq40xx-generic-arm_cortex-a7_neon-vfpv4",
-            "sha256": "b87b534ddf73a50bcdc65d96992b1f78bf31179da7a5eff13caa2e69184ee000",
+            "sha256": "f2b67b8064ea7ad4cac7e2fd6f7fd6e498fdd07966a2a6795d185b71cbc43e16",
             "size": 383
           },
           {
             "name": "BUILD-INFO-x86_64",
-            "sha256": "4c8fbf440aa24c1a68c1e246a7d212475129d9af2090d775af9d172b0d743d80",
+            "sha256": "c16d3536946e49dfbc58a3e84e49e2a286e1598a5abf4ea06d0ab69fe31d6e2a",
             "size": 351
           },
           {
             "name": "SHA256SUMS",
-            "sha256": "30122470bf9bf3f140fdc5a159f61ecd412a05fc32328af952c6645953a41793",
+            "sha256": "a8f00a64d777d6347bea0b5d875107f54c5dbf57ad8715fae9b3a8ea128dcaed",
             "size": 1588
           },
           {
             "name": "SHA256SUMS-ipq40xx-generic-arm_cortex-a7_neon-vfpv4",
-            "sha256": "70851b5024d48d8e55f03e84f7d418aef2d0977242405ea0eebe4a2e254137d5",
+            "sha256": "cb2859ef52e9006bad2b874279376fcafc2b5f032d625fef6a81909b82ba63e1",
             "size": 445
           },
           {
             "name": "SHA256SUMS-x86_64",
-            "sha256": "7f16ab0a70d005fbad10c3e3a521bec9d394dbdad8deeb2eb9b13889138fa4db",
+            "sha256": "74e5a88820052688c3edcd31bc357ca18cc516e78aeacd41f4eee78a0be6a88b",
             "size": 377
           },
           {
             "name": "candy-client-0.4.0-r162-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.apk",
-            "sha256": "d60e12ab4b77fe0f8ede52136c6ada5e8162b86047ab6852c0ee1a6bdc4eb002",
-            "size": 11210619
+            "sha256": "1086470a47ffee9405338f82ce9ddcc6979f1925f0d81e6556ee86280788bd28",
+            "size": 11210659
           },
           {
             "name": "candy-client-0.4.0-r162-x86_64.apk",
-            "sha256": "dd017ade5331022d6e8830392a173568992bd90e707bc9a46c7fe87b9b86d980",
-            "size": 12756158
+            "sha256": "a72ac864e1dc247564cbb86ecb186f88f413062c4b670e620dd23a5165654749",
+            "size": 12755865
           },
           {
             "name": "candy-server-runtime-aarch64.tar.gz",
-            "sha256": "2bda65ec01a501781db6b12a8049d4d9888c5c67c4b8033c2ff5c6df11d5b085",
-            "size": 14055190
+            "sha256": "8e0557295b5f3d9947ad654507bbe99052f47bd1632c7e05222396ee729e55a8",
+            "size": 14054530
           },
           {
             "name": "candy-server-runtime-x86_64.tar.gz",
-            "sha256": "245cf3c9c920426c6a4ccd67096a095e1c5fe9b42fc295d384345ea41d0fbdf6",
-            "size": 14773727
+            "sha256": "6f60c61904db1db20b3ad57015b1bb6c3045bb1cb94bdefd94d05b66da684f92",
+            "size": 14774635
           },
           {
             "name": "linux-aarch64.json",
-            "sha256": "5399b67a4e37fed2829cbeeece793b53f7a0fd347c06ee3105452884a9eb254a",
+            "sha256": "07c50f41ad0cefc3c45815d209c8bad633eebb1a4968e0465cd7c24f87d4ded9",
             "size": 366
           },
           {
             "name": "linux-x86_64.json",
-            "sha256": "3dc6898ff6936e5ba28d6157130369322182b6cbfc64ca9a788949f614171c53",
+            "sha256": "a27925b53c4c3d12f61c9f02706031337036e0dba0ac6248edf474c20c460ebe",
             "size": 364
           },
           {
@@ -21799,17 +21799,17 @@
           },
           {
             "name": "runtime-release-metadata-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.json",
-            "sha256": "34bcd1ab8f36bf8b17308ef0b7eee6351e1d13899d766b05e71062ed9e8ef630",
+            "sha256": "fd5ecb8d93eadca956930d51b9f9287b950fe5916d40a9b898be6e6a6c188ff4",
             "size": 1160
           },
           {
             "name": "runtime-release-metadata-x86_64.json",
-            "sha256": "ea8e434eea157a907809e99ab7392b8c260ff70693ad62b792382cf771e84e33",
+            "sha256": "20923d80dc53e38bd0f4c350a042208361332177d9de2c275151a77832fcf9fe",
             "size": 1023
           },
           {
             "name": "runtime-release-metadata.json",
-            "sha256": "cf0bf83e29acfaee88844599c18c4af4315e2fdf02d1af149a9915abc730ce3d",
+            "sha256": "e5bf1cb2cff38da077c4661291c23c82e60d1e169a365df4a3ee17ec91e2ead8",
             "size": 3346
           }
         ]
