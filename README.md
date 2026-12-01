@@ -122,6 +122,22 @@ publish the full data-plane `targets` plus explicit `abi_profiles` for the
 Cloud control ABI. Target keys are explicit so a consumer never guesses ABI
 compatibility.
 
+Each Core catalog entry also records the signed profile-contract level as
+`appearance_profile_mode`:
+
+- `none`: release metadata schema 2 with no profile fields (the 0.3.68 shape)
+- `native-only`: release metadata schema 2 with only `appearance_profiles`
+  (the 0.3.69 shape)
+- `full`: release metadata schema 3 with both `appearance_profiles` and
+  `internal_appearance_profiles`
+
+The level is monotonic for the latest Core release. A new release or an
+in-place latest replacement may keep or raise the level in the order
+`none` < `native-only` < `full`, but may not downgrade it or omit the field
+after the profile contract has been activated. Historical entries without the
+field remain readable; the first entry carrying the field establishes the
+baseline.
+
 The `core_modules.releases.v0_3_10` catalog record is retained without changing
 its values for legacy compatibility. Finalizing the unified `core-v0.3.10`
 Release clears only `core_modules.latest`; it does not delete or replace that
@@ -224,6 +240,19 @@ entries, and any fourth public carrier entry are rejected. Adding `tcp-h2-v1`
 to the signed contract does not activate H2 or expose a new user option;
 activation remains deployment metadata driven and UDP over H2 remains
 unavailable.
+
+The authentication list above describes the signed Core executable contract:
+it declares both PSK and `cloud_grant_v1` capability for `tcp-h2-v1`. It does
+not imply that every Core implementation implements both paths. The current
+Meta Core H2 client supports PSK token authentication only; CloudGrant over
+H2 is not implemented there yet.
+
+`verify-historical-meta-core.sh` validates a local historical mirror's
+provenance document, exact asset set, sizes, SHA-256 values, and any included
+`SHA256SUMS` consistency. This is an integrity check of the mirrored bytes and
+their local provenance metadata. It is not an upstream authenticity proof and
+does not establish that the source Release URL or its original signer is still
+trustworthy.
 
 Executable-only drafts remain accepted solely to support an emergency exact
 replacement of a pre-migration Core catalog entry. They cannot introduce a new

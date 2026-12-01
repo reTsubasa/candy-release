@@ -52,6 +52,26 @@ assert_rejected() {
 	fi
 }
 
+assert_output_in_catalog() {
+	profile_catalog=$1
+	expected=$2
+	shift 2
+	actual=$($policy "$profile_catalog" "$temporary/entry.json" "$@")
+	[ "$actual" = "$expected" ] || {
+		printf 'expected %s, got %s\n' "$expected" "$actual" >&2
+		exit 1
+	}
+}
+
+assert_rejected_in_catalog() {
+	profile_catalog=$1
+	shift
+	if $policy "$profile_catalog" "$temporary/entry.json" "$@" >/dev/null 2>&1; then
+		printf 'expected rejection for %s/%s\n' "$1" "$2" >&2
+		exit 1
+	fi
+}
+
 printf '%s\n' '{"version":"0.3.2","revision":7,"display_version":"0.3.2-r7","release_assets":[{"name":"BUILD-INFO","sha256":"historical","size":10}]}' > "$temporary/entry.json"
 assert_output unchanged runtime v0_3_2_r7 0.3.2-r7
 
@@ -78,6 +98,36 @@ assert_output replace-latest core v0_3_4 0.3.4
 
 printf '%s\n' '{"version":"0.3.5","sha256":"new"}' > "$temporary/entry.json"
 assert_output new core v0_3_5 0.3.5
+
+profile_catalog="$temporary/profile-catalog.json"
+jq '.core.releases.v0_3_4.appearance_profile_mode = "none"' \
+	"$temporary/catalog.json" > "$profile_catalog"
+printf '%s\n' '{"version":"0.3.5","appearance_profile_mode":"native-only"}' > "$temporary/entry.json"
+assert_output_in_catalog "$profile_catalog" new core v0_3_5 0.3.5
+
+jq '.core.releases.v0_3_4.appearance_profile_mode = "native-only"' \
+	"$temporary/catalog.json" > "$profile_catalog"
+printf '%s\n' '{"version":"0.3.5","appearance_profile_mode":"full"}' > "$temporary/entry.json"
+assert_output_in_catalog "$profile_catalog" new core v0_3_5 0.3.5
+
+printf '%s\n' '{"version":"0.3.4","appearance_profile_mode":"full","release_assets":[{"name":"core-release-metadata.json","sha256":"upgraded","size":10}]}' > "$temporary/entry.json"
+assert_output_in_catalog "$profile_catalog" replace-latest core v0_3_4 0.3.4
+
+jq '.core.releases.v0_3_4.appearance_profile_mode = "full"' \
+	"$temporary/catalog.json" > "$profile_catalog"
+printf '%s\n' '{"version":"0.3.5","appearance_profile_mode":"native-only"}' > "$temporary/entry.json"
+assert_rejected_in_catalog "$profile_catalog" core v0_3_5 0.3.5
+
+printf '%s\n' '{"version":"0.3.5"}' > "$temporary/entry.json"
+assert_rejected_in_catalog "$profile_catalog" core v0_3_5 0.3.5
+
+printf '%s\n' '{"version":"0.3.4","appearance_profile_mode":"native-only","release_assets":[{"name":"core-release-metadata.json","sha256":"downgraded","size":10}]}' > "$temporary/entry.json"
+assert_rejected_in_catalog "$profile_catalog" core v0_3_4 0.3.4
+
+jq '.core.releases.v0_3_4.appearance_profile_mode = "none"' \
+	"$temporary/catalog.json" > "$profile_catalog"
+printf '%s\n' '{"version":"0.3.5","appearance_profile_mode":"partial"}' > "$temporary/entry.json"
+assert_rejected_in_catalog "$profile_catalog" core v0_3_5 0.3.5
 
 printf '%s\n' '{"version":"0.3.10","release_assets":[{"name":"core-cloud-module-release-metadata.json","sha256":"latest","size":10}]}' > "$temporary/entry.json"
 assert_rejected core_modules v0_3_10 0.3.10
@@ -123,6 +173,10 @@ assert_workflow_contains '.artifact.target_arch == $arch'
 assert_workflow_contains 'Core release metadata disagrees with signed manifests'
 assert_workflow_contains '(.schema_version == 2 or .schema_version == 3)'
 assert_workflow_contains 'verify-core-release-metadata.sh'
+assert_workflow_contains 'verify-core-profile-contract-test.sh'
+assert_workflow_contains 'verify-historical-meta-core-test.sh'
+assert_workflow_contains 'profile_mode=$(.github/scripts/core-profile-mode.sh "$metadata")'
+assert_workflow_contains 'appearance_profile_mode:$appearance_profile_mode'
 assert_workflow_contains 'verify-core-cloud-abi.sh'
 assert_workflow_contains 'core-cloud-abi-release-metadata.json'
 assert_workflow_contains 'artifact_kind:"shared-library"'

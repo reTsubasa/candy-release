@@ -57,6 +57,12 @@ jobs:
       - name: Test Core release metadata verification policy
         run: .github/scripts/verify-core-release-metadata-test.sh
 
+      - name: Test Core profile contract verification policy
+        run: .github/scripts/verify-core-profile-contract-test.sh
+
+      - name: Test historical Meta Core mirror verification policy
+        run: .github/scripts/verify-historical-meta-core-test.sh
+
       - name: Build pinned catalog verifier
         shell: bash
         run: |
@@ -390,6 +396,8 @@ jobs:
               "$version" "$metadata" "incoming/$manifest" \
               "incoming/$arm_manifest" "incoming/$linux_arm_manifest" ||
               fail "Core release metadata disagrees with signed manifests"
+            profile_mode=$(.github/scripts/core-profile-mode.sh "$metadata") ||
+              fail "Core release metadata profile mode is invalid"
             jq -e --argjson process_api "$process_api" --argjson core_api "$core_api" --arg protocol "$protocol" '
               .process_api_version == $process_api and .core.core_api_version == $core_api and
               (.core.protocol_version | "\(.major).\(.minor)") == $protocol
@@ -460,6 +468,7 @@ jobs:
                 --argjson process_api "$(jq -r .core.process_api_version "$metadata")" \
                 --argjson core_api "$(jq -r .core.core_api_version "$metadata")" \
                 --arg protocol "$(jq -r .core.protocol_version "$metadata")" \
+                --arg appearance_profile_mode "$profile_mode" \
                 --slurpfile data_targets data-plane-targets.json \
                 --argjson module_abi "$module_abi" \
                 --arg wire_protocol "$wire_protocol" --arg build_schema "$build_schema" \
@@ -467,7 +476,7 @@ jobs:
                 --arg module_sha "$(file_sha "incoming/$module_bundle")" --argjson module_size "$(file_size "incoming/$module_bundle")" \
                 --arg arm_module_url "https://github.com/reTsubasa/candy-release/releases/download/$release_tag/$arm_module_bundle" \
                 --arg arm_module_sha "$(file_sha "incoming/$arm_module_bundle")" --argjson arm_module_size "$(file_size "incoming/$arm_module_bundle")" '
-                  {version:$version,commit:$commit,process_api_version:$process_api,core_api_version:$core_api,protocol_version:$protocol,
+                  {version:$version,commit:$commit,process_api_version:$process_api,core_api_version:$core_api,protocol_version:$protocol,appearance_profile_mode:$appearance_profile_mode,
                    targets:$data_targets[0],
                    abi_profiles:{cloud_control_linux_glibc_x86_64:{artifact_kind:"shared-library",name:"libcandy_core_cloud.so",target:"x86_64-unknown-linux-gnu",os:"linux",libc:"glibc",arch:"x86_64",library:"libcandy_core_cloud.so",module_abi_version:$module_abi,wire_protocol:$wire_protocol,build_request_schema:$build_schema,url:$module_url,sha256:$module_sha,size:$module_size},cloud_control_linux_glibc_aarch64:{artifact_kind:"shared-library",name:"libcandy_core_cloud.so",target:"aarch64-unknown-linux-gnu",os:"linux",libc:"glibc",arch:"aarch64",library:"libcandy_core_cloud.so",module_abi_version:$module_abi,wire_protocol:$wire_protocol,build_request_schema:$build_schema,url:$arm_module_url,sha256:$arm_module_sha,size:$arm_module_size}}}
                 ' > entry.json
@@ -477,8 +486,9 @@ jobs:
                 --argjson process_api "$(jq -r .core.process_api_version "$metadata")" \
                 --argjson core_api "$(jq -r .core.core_api_version "$metadata")" \
                 --arg protocol "$(jq -r .core.protocol_version "$metadata")" \
+                --arg appearance_profile_mode "$profile_mode" \
                 --slurpfile data_targets data-plane-targets.json \
-                '{version:$version,commit:$commit,process_api_version:$process_api,core_api_version:$core_api,protocol_version:$protocol,targets:$data_targets[0]}' > entry.json
+                '{version:$version,commit:$commit,process_api_version:$process_api,core_api_version:$core_api,protocol_version:$protocol,appearance_profile_mode:$appearance_profile_mode,targets:$data_targets[0]}' > entry.json
             fi
             comparison_version=$version
           fi

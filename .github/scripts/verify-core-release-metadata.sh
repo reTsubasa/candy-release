@@ -14,30 +14,8 @@ shift 2
 
 script_dir=$(CDPATH='' cd -- "$(dirname "$0")" && pwd)
 profile_verifier="$script_dir/verify-core-profile-contract.sh"
-metadata_schema=$(jq -er '.schema_version' "$metadata") || fail "release metadata schema version is missing"
-
-case "$metadata_schema" in
-  2)
-    if jq -e 'has("appearance_profiles") and (.appearance_profiles != null)' "$metadata" >/dev/null; then
-      profile_mode=native-only
-      "$profile_verifier" "$profile_mode" "$metadata" ||
-        fail "legacy native profile contract mismatch"
-    else
-      profile_mode=none
-      jq -e '(.appearance_profiles == null) and (.internal_appearance_profiles == null)' \
-        "$metadata" >/dev/null ||
-        fail "legacy release metadata has unexpected profile fields"
-    fi
-    ;;
-  3)
-    profile_mode=full
-    "$profile_verifier" "$profile_mode" "$metadata" ||
-      fail "release profile contract mismatch"
-    ;;
-  *)
-    fail "unsupported release metadata schema version: $metadata_schema"
-    ;;
-esac
+profile_mode=$("$script_dir/core-profile-mode.sh" "$metadata") ||
+  fail "release profile contract mismatch"
 
 temporary=$(mktemp -d "${TMPDIR:-/tmp}/candy-core-profile-verify.XXXXXX")
 trap 'rm -rf "$temporary"' EXIT HUP INT TERM

@@ -4,6 +4,7 @@ set -eu
 
 root=$(CDPATH='' cd -- "$(dirname "$0")/../.." && pwd)
 verifier=$root/.github/scripts/verify-core-release-metadata.sh
+mode_verifier=$root/.github/scripts/core-profile-mode.sh
 temporary=$(mktemp -d "${TMPDIR:-/tmp}/candy-core-metadata.XXXXXX")
 trap 'rm -rf "$temporary"' EXIT HUP INT TERM
 
@@ -46,6 +47,16 @@ jq -n '{
 
 "$verifier" 0.3.14 "$temporary/metadata.json" "$temporary/manifest.json"
 
+expect_mode() {
+  mode=$("$mode_verifier" "$1")
+  [ "$mode" = "$2" ] || {
+    printf 'expected profile mode %s, got %s\n' "$2" "$mode" >&2
+    exit 1
+  }
+}
+
+expect_mode "$temporary/metadata.json" full
+
 expect_rejected() {
   label=$1
   shift
@@ -55,24 +66,46 @@ expect_rejected() {
   fi
 }
 
-jq 'del(.internal_appearance_profiles) | .schema_version = 2' \
-  "$temporary/metadata.json" > "$temporary/legacy-native-metadata.json"
-jq 'del(.internal_appearance_profiles)' \
-  "$temporary/manifest.json" > "$temporary/legacy-native-manifest.json"
-"$verifier" 0.3.14 "$temporary/legacy-native-metadata.json" "$temporary/legacy-native-manifest.json"
+# Metadata from 0.3.69 has schema 2 with only the native profiles.
+jq 'del(.internal_appearance_profiles) | .schema_version = 2 | .core.version = "0.3.69"' \
+  "$temporary/metadata.json" > "$temporary/native-0.3.69-metadata.json"
+jq 'del(.internal_appearance_profiles) | .core.core_version = "0.3.69"' \
+  "$temporary/manifest.json" > "$temporary/native-0.3.69-manifest.json"
+"$verifier" 0.3.69 "$temporary/native-0.3.69-metadata.json" "$temporary/native-0.3.69-manifest.json"
+expect_mode "$temporary/native-0.3.69-metadata.json" native-only
 
-jq 'del(.appearance_profiles, .internal_appearance_profiles) | .schema_version = 2' \
-  "$temporary/metadata.json" > "$temporary/legacy-no-profile-metadata.json"
-jq 'del(.appearance_profiles, .internal_appearance_profiles)' \
-  "$temporary/manifest.json" > "$temporary/legacy-no-profile-manifest.json"
-"$verifier" 0.3.14 "$temporary/legacy-no-profile-metadata.json" "$temporary/legacy-no-profile-manifest.json"
+# Metadata from 0.3.68 has schema 2 and no profile fields.
+jq 'del(.appearance_profiles, .internal_appearance_profiles) | .schema_version = 2 | .core.version = "0.3.68"' \
+  "$temporary/metadata.json" > "$temporary/none-0.3.68-metadata.json"
+jq 'del(.appearance_profiles, .internal_appearance_profiles) | .core.core_version = "0.3.68"' \
+  "$temporary/manifest.json" > "$temporary/none-0.3.68-manifest.json"
+"$verifier" 0.3.68 "$temporary/none-0.3.68-metadata.json" "$temporary/none-0.3.68-manifest.json"
+expect_mode "$temporary/none-0.3.68-metadata.json" none
 
-expect_rejected legacy-schema-with-internal \
-  "$verifier" 0.3.14 "$temporary/legacy-native-metadata.json" "$temporary/manifest.json"
-expect_rejected full-schema-with-legacy-manifest \
-  "$verifier" 0.3.14 "$temporary/metadata.json" "$temporary/legacy-native-manifest.json"
-expect_rejected no-profile-metadata-with-native-manifest \
-  "$verifier" 0.3.14 "$temporary/legacy-no-profile-metadata.json" "$temporary/legacy-native-manifest.json"
+jq '.schema_version = 4' \
+  "$temporary/metadata.json" > "$temporary/unsupported-schema.json"
+expect_rejected unsupported-schema \
+  "$mode_verifier" "$temporary/unsupported-schema.json"
+
+jq '.schema_version = 2 | del(.appearance_profiles)' \
+  "$temporary/metadata.json" > "$temporary/internal-only-metadata.json"
+expect_rejected internal-only-schema2 \
+  "$mode_verifier" "$temporary/internal-only-metadata.json"
+
+jq '.schema_version = 2 | .core.version = "0.3.69"' \
+  "$temporary/metadata.json" > "$temporary/schema2-with-internal-metadata.json"
+jq '.core.version = "0.3.69"' \
+  "$temporary/metadata.json" > "$temporary/full-0.3.69-metadata.json"
+jq '.core.core_version = "0.3.69"' \
+  "$temporary/manifest.json" > "$temporary/full-0.3.69-manifest.json"
+jq 'del(.internal_appearance_profiles) | .core.core_version = "0.3.68"' \
+  "$temporary/manifest.json" > "$temporary/native-0.3.68-manifest.json"
+expect_rejected schema2-with-internal \
+  "$verifier" 0.3.69 "$temporary/schema2-with-internal-metadata.json" "$temporary/full-0.3.69-manifest.json"
+expect_rejected full-schema-with-native-manifest \
+  "$verifier" 0.3.69 "$temporary/full-0.3.69-metadata.json" "$temporary/native-0.3.69-manifest.json"
+expect_rejected none-metadata-with-native-manifest \
+  "$verifier" 0.3.68 "$temporary/none-0.3.68-metadata.json" "$temporary/native-0.3.68-manifest.json"
 
 jq '.core.version as $version | del(.core.version) | .core.core_version = $version' \
   "$temporary/metadata.json" > "$temporary/legacy-field.json"
