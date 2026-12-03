@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "sequence": 316,
+  "sequence": 317,
   "channel": "stable",
-  "published_at": "2026-12-01T20:22:21Z",
+  "published_at": "2026-12-03T07:00:49Z",
   "runtime": {
     "latest": "v0_4_0_r163",
     "releases": {
@@ -21971,7 +21971,7 @@
     }
   },
   "core": {
-    "latest": "v0_3_71",
+    "latest": "v0_3_72",
     "releases": {
       "v0_3_4": {
         "version": "0.3.4",
@@ -31351,6 +31351,162 @@
           {
             "name": "core-release-metadata.json",
             "sha256": "7fe9fb92da367dc902a5cdc8c50a86db1f07a52e8d40d5f7354718ea234f169f",
+            "size": 4079
+          }
+        ]
+      },
+      "v0_3_72": {
+        "version": "0.3.72",
+        "commit": "32f489340e86e98696fa7a7969f44a286f715403",
+        "process_api_version": 1,
+        "core_api_version": 1,
+        "protocol_version": "0.3",
+        "appearance_profile_mode": "full",
+        "targets": {
+          "linux_musl_x86_64": {
+            "target": "x86_64-unknown-linux-musl",
+            "os": "linux",
+            "libc": "musl",
+            "arch": "x86_64",
+            "url": "https://github.com/reTsubasa/candy-release/releases/download/core-v0.3.72/candy-core-0.3.72-x86_64-unknown-linux-musl.tar.gz",
+            "sha256": "1ed6b12da1bb44a41ab6c1abb5e1590f1bc82365493e6662f8ed6254a34f6282",
+            "size": 13149952
+          },
+          "linux_musl_armv7": {
+            "target": "armv7-unknown-linux-musleabihf",
+            "os": "linux",
+            "libc": "musl",
+            "arch": "arm",
+            "url": "https://github.com/reTsubasa/candy-release/releases/download/core-v0.3.72/candy-core-0.3.72-armv7-unknown-linux-musleabihf.tar.gz",
+            "sha256": "ddcfb4bb84a2016cdaf254fc07941440e3e2e7c5b3bde98e535947e5dc3c9164",
+            "size": 11490914
+          },
+          "linux_musl_aarch64": {
+            "target": "aarch64-unknown-linux-musl",
+            "os": "linux",
+            "libc": "musl",
+            "arch": "aarch64",
+            "url": "https://github.com/reTsubasa/candy-release/releases/download/core-v0.3.72/candy-core-0.3.72-aarch64-unknown-linux-musl.tar.gz",
+            "sha256": "4a02b3306de1495b5e75819d63044e748d6ca7045742517a21fc537af73c46d7",
+            "size": 11960614
+          }
+        },
+        "abi_profiles": {
+          "cloud_control_linux_glibc_x86_64": {
+            "artifact_kind": "shared-library",
+            "name": "libcandy_core_cloud.so",
+            "target": "x86_64-unknown-linux-gnu",
+            "os": "linux",
+            "libc": "glibc",
+            "arch": "x86_64",
+            "library": "libcandy_core_cloud.so",
+            "module_abi_version": 1,
+            "wire_protocol": "0.3",
+            "build_request_schema": "candy-core-cloud-build-v1",
+            "url": "https://github.com/reTsubasa/candy-release/releases/download/core-v0.3.72/candy-core-0.3.72-cloud-abi-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "f404942e2fe8a201d45fb3126bde9840753f01eb68794d4dadc6d9161d1c0edc",
+            "size": 510013
+          },
+          "cloud_control_linux_glibc_aarch64": {
+            "artifact_kind": "shared-library",
+            "name": "libcandy_core_cloud.so",
+            "target": "aarch64-unknown-linux-gnu",
+            "os": "linux",
+            "libc": "glibc",
+            "arch": "aarch64",
+            "library": "libcandy_core_cloud.so",
+            "module_abi_version": 1,
+            "wire_protocol": "0.3",
+            "build_request_schema": "candy-core-cloud-build-v1",
+            "url": "https://github.com/reTsubasa/candy-release/releases/download/core-v0.3.72/candy-core-0.3.72-cloud-abi-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "940366248016d724b87853ffdc9a298a7736d49acc6f32f30e991b5c6e524683",
+            "size": 481519
+          }
+        },
+        "release_assets": [
+          {
+            "name": "candy-core-0.3.72-aarch64-unknown-linux-musl.manifest.json",
+            "sha256": "4595effe91217351398afc6e54ba33e48953e5eecaa38741f6b3ad9fd9f37925",
+            "size": 6829
+          },
+          {
+            "name": "candy-core-0.3.72-aarch64-unknown-linux-musl.tar.gz",
+            "sha256": "4a02b3306de1495b5e75819d63044e748d6ca7045742517a21fc537af73c46d7",
+            "size": 11960614
+          },
+          {
+            "name": "candy-core-0.3.72-aarch64-unknown-linux-musl.tar.gz.sha256",
+            "sha256": "ecf0f3fa78dd0bf13cfbda162e429a3d2c07e2268aa10872386302af9ae17203",
+            "size": 118
+          },
+          {
+            "name": "candy-core-0.3.72-armv7-unknown-linux-musleabihf.manifest.json",
+            "sha256": "6061f2a48d1be1a5d0b54d7b865f8a3d724ff19028f918425099dc1aab9de142",
+            "size": 6829
+          },
+          {
+            "name": "candy-core-0.3.72-armv7-unknown-linux-musleabihf.tar.gz",
+            "sha256": "ddcfb4bb84a2016cdaf254fc07941440e3e2e7c5b3bde98e535947e5dc3c9164",
+            "size": 11490914
+          },
+          {
+            "name": "candy-core-0.3.72-armv7-unknown-linux-musleabihf.tar.gz.sha256",
+            "sha256": "16f01c1020c1d24cba20076aead22f9f99afffb124a2a791581b2c432d9dfb41",
+            "size": 122
+          },
+          {
+            "name": "candy-core-0.3.72-cloud-abi-aarch64-unknown-linux-gnu.manifest.json",
+            "sha256": "07ba918434e1c69a725a44ed8692c91cf9b56ac9cb61d5962616aff79092b2e1",
+            "size": 684
+          },
+          {
+            "name": "candy-core-0.3.72-cloud-abi-aarch64-unknown-linux-gnu.tar.gz",
+            "sha256": "940366248016d724b87853ffdc9a298a7736d49acc6f32f30e991b5c6e524683",
+            "size": 481519
+          },
+          {
+            "name": "candy-core-0.3.72-cloud-abi-aarch64-unknown-linux-gnu.tar.gz.sha256",
+            "sha256": "4178674410fa7a6b124743dd6788daba4ce804f52a02f89d51a0ae0c332256f1",
+            "size": 127
+          },
+          {
+            "name": "candy-core-0.3.72-cloud-abi-x86_64-unknown-linux-gnu.manifest.json",
+            "sha256": "6b6b92fb2e27718025af12dfb1098a0ee92e2ede0e760a8cccdafcec93c6633f",
+            "size": 682
+          },
+          {
+            "name": "candy-core-0.3.72-cloud-abi-x86_64-unknown-linux-gnu.tar.gz",
+            "sha256": "f404942e2fe8a201d45fb3126bde9840753f01eb68794d4dadc6d9161d1c0edc",
+            "size": 510013
+          },
+          {
+            "name": "candy-core-0.3.72-cloud-abi-x86_64-unknown-linux-gnu.tar.gz.sha256",
+            "sha256": "88db1746baa1b78d4b5b6e640693fe6dec1394ded59119c7ac7570deff70b8c8",
+            "size": 126
+          },
+          {
+            "name": "candy-core-0.3.72-x86_64-unknown-linux-musl.manifest.json",
+            "sha256": "24278840551f3beb4ffd0b88ab553a3a22e48b98c8dc1d3750ea9869f0eecab5",
+            "size": 6826
+          },
+          {
+            "name": "candy-core-0.3.72-x86_64-unknown-linux-musl.tar.gz",
+            "sha256": "1ed6b12da1bb44a41ab6c1abb5e1590f1bc82365493e6662f8ed6254a34f6282",
+            "size": 13149952
+          },
+          {
+            "name": "candy-core-0.3.72-x86_64-unknown-linux-musl.tar.gz.sha256",
+            "sha256": "eb83992f4758834c1ae4d2072fda48011c741cca0ff832f50d593aa195560270",
+            "size": 117
+          },
+          {
+            "name": "core-cloud-abi-release-metadata.json",
+            "sha256": "8d8e81828af9ec8f8bf5a083cf578f5ed6c9132d404b7e529d21f3c8e80c57e0",
+            "size": 2293
+          },
+          {
+            "name": "core-release-metadata.json",
+            "sha256": "dc7b4da50075b314d9aa20a6fcc7aa72e55fe6afee016770ad2cd9f4d0081b8c",
             "size": 4079
           }
         ]
