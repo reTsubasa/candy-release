@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "sequence": 317,
+  "sequence": 318,
   "channel": "stable",
-  "published_at": "2026-12-03T07:00:49Z",
+  "published_at": "2026-12-03T08:12:15Z",
   "runtime": {
-    "latest": "v0_4_0_r163",
+    "latest": "v0_4_0_r164",
     "releases": {
       "v0_4_0_r2": {
         "version": "0.4.0",
@@ -21964,6 +21964,160 @@
           {
             "name": "runtime-release-metadata.json",
             "sha256": "f4697c7bb62805e942c6cfc239a96fedda189c2c0ccc428891ea20efecfc31b6",
+            "size": 3346
+          }
+        ]
+      },
+      "v0_4_0_r164": {
+        "version": "0.4.0",
+        "revision": 164,
+        "display_version": "0.4.0-r164",
+        "commit": "345ce1182ae6383ab1f493c544fb6c101c10b39b",
+        "targets": {
+          "openwrt_25_12_4_x86_64": {
+            "openwrt_release": "25.12.4",
+            "target": "x86/64",
+            "arch": "x86_64",
+            "package_format": "apk",
+            "candy_client": {
+              "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r164/candy-client-0.4.0-r164-x86_64.apk",
+              "sha256": "b1336febb1e8712fad1eb5d27d96eab6b85f2b669177c525ba7ad5fbd2e9f488",
+              "size": 12768660
+            },
+            "luci_app_candy": {
+              "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r164/luci-app-candy-0.4.0-r164-x86_64.apk",
+              "sha256": "49d591fdfb153d90b35bf34008f9a805b27fc9fb3d87fbfd3f73e36754e21d45",
+              "size": 84631
+            }
+          },
+          "openwrt_25_12_4_arm_cortex_a7_neon_vfpv4": {
+            "openwrt_release": "25.12.4",
+            "target": "ipq40xx/generic",
+            "arch": "arm_cortex-a7_neon-vfpv4",
+            "package_format": "apk",
+            "candy_client": {
+              "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r164/candy-client-0.4.0-r164-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.apk",
+              "sha256": "b83683c2143defa12980d696aced7f8b2174376e1616d22e6d22248af6a656fc",
+              "size": 11220301
+            },
+            "luci_app_candy": {
+              "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r164/luci-app-candy-0.4.0-r164-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.apk",
+              "sha256": "49d591fdfb153d90b35bf34008f9a805b27fc9fb3d87fbfd3f73e36754e21d45",
+              "size": 84631
+            }
+          },
+          "linux_x86_64": {
+            "os": "linux",
+            "arch": "x86_64",
+            "libc": "musl",
+            "package_format": "tar.gz",
+            "runtime": {
+              "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r164/candy-server-runtime-x86_64.tar.gz",
+              "sha256": "0f437eac65598d9beeb9269500e5d1761f1198602d5d3d7ec6356cf6fa6d1bd1",
+              "size": 14791202
+            },
+            "install_manifest": {
+              "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r164/linux-x86_64.json",
+              "sha256": "53647fbd475d4d0176273867b4e5003fe0a0450f8aeb0ff698eb4c8f89fdb9e3",
+              "size": 364
+            }
+          },
+          "linux_aarch64": {
+            "os": "linux",
+            "arch": "aarch64",
+            "libc": "glibc",
+            "package_format": "tar.gz",
+            "runtime": {
+              "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r164/candy-server-runtime-aarch64.tar.gz",
+              "sha256": "7e67b4e61acaf32ffcc635d8ddb1acfe71061763419fcac8f5d28c89e1883ad0",
+              "size": 14068993
+            },
+            "install_manifest": {
+              "url": "https://github.com/reTsubasa/candy-release/releases/download/runtime-v0.4.0-r164/linux-aarch64.json",
+              "sha256": "3db10597d95f7a920bfaa568d9e58650540a1b837eeb143f6a08d35fd9ccc143",
+              "size": 366
+            }
+          }
+        },
+        "release_assets": [
+          {
+            "name": "BUILD-INFO-ipq40xx-generic-arm_cortex-a7_neon-vfpv4",
+            "sha256": "5b83b1c3e2f61863a24536ff4bf6f46e00906efdb332cd98301d1e89c1b94a26",
+            "size": 383
+          },
+          {
+            "name": "BUILD-INFO-x86_64",
+            "sha256": "38bb7dfd0159e5ae366ec962fd968103029d05243116806adb24cc2edfac057f",
+            "size": 351
+          },
+          {
+            "name": "SHA256SUMS",
+            "sha256": "4b439575d106a5105d1e82f2a0c97b1a44f6c745f49a2271895e82120b3e4de7",
+            "size": 1588
+          },
+          {
+            "name": "SHA256SUMS-ipq40xx-generic-arm_cortex-a7_neon-vfpv4",
+            "sha256": "fc64812cd25e6d49a2c2eb1ab064f778b8cf6a12cf4a3ed94ba5ae6a46db253a",
+            "size": 445
+          },
+          {
+            "name": "SHA256SUMS-x86_64",
+            "sha256": "a331b84094061a20b101ba0ec774a1ab6913c652ae072938e45f26e62a1dbee3",
+            "size": 377
+          },
+          {
+            "name": "candy-client-0.4.0-r164-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.apk",
+            "sha256": "b83683c2143defa12980d696aced7f8b2174376e1616d22e6d22248af6a656fc",
+            "size": 11220301
+          },
+          {
+            "name": "candy-client-0.4.0-r164-x86_64.apk",
+            "sha256": "b1336febb1e8712fad1eb5d27d96eab6b85f2b669177c525ba7ad5fbd2e9f488",
+            "size": 12768660
+          },
+          {
+            "name": "candy-server-runtime-aarch64.tar.gz",
+            "sha256": "7e67b4e61acaf32ffcc635d8ddb1acfe71061763419fcac8f5d28c89e1883ad0",
+            "size": 14068993
+          },
+          {
+            "name": "candy-server-runtime-x86_64.tar.gz",
+            "sha256": "0f437eac65598d9beeb9269500e5d1761f1198602d5d3d7ec6356cf6fa6d1bd1",
+            "size": 14791202
+          },
+          {
+            "name": "linux-aarch64.json",
+            "sha256": "3db10597d95f7a920bfaa568d9e58650540a1b837eeb143f6a08d35fd9ccc143",
+            "size": 366
+          },
+          {
+            "name": "linux-x86_64.json",
+            "sha256": "53647fbd475d4d0176273867b4e5003fe0a0450f8aeb0ff698eb4c8f89fdb9e3",
+            "size": 364
+          },
+          {
+            "name": "luci-app-candy-0.4.0-r164-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.apk",
+            "sha256": "49d591fdfb153d90b35bf34008f9a805b27fc9fb3d87fbfd3f73e36754e21d45",
+            "size": 84631
+          },
+          {
+            "name": "luci-app-candy-0.4.0-r164-x86_64.apk",
+            "sha256": "49d591fdfb153d90b35bf34008f9a805b27fc9fb3d87fbfd3f73e36754e21d45",
+            "size": 84631
+          },
+          {
+            "name": "runtime-release-metadata-ipq40xx-generic-arm_cortex-a7_neon-vfpv4.json",
+            "sha256": "57a74701f420664b9d9405116456e2daa39c790b82cbddb6540aafc2071d72b5",
+            "size": 1160
+          },
+          {
+            "name": "runtime-release-metadata-x86_64.json",
+            "sha256": "66682021e9081b2b1f4238f2d66bba1f4e31dac5e2bc06ff4eeb57bc0cfc0fd7",
+            "size": 1023
+          },
+          {
+            "name": "runtime-release-metadata.json",
+            "sha256": "415e8a5dfd3d052f367eb2e01342c1aacd59fbfbe54c003f0da231544dbeb48a",
             "size": 3346
           }
         ]
